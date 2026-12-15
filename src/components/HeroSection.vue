@@ -1,27 +1,13 @@
 <script setup>
-import { computed, ref } from 'vue'
-import { useSectionProgress, clamp } from '../composables/useSectionProgress'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 const sectionRef = ref(null)
-const { progress } = useSectionProgress(sectionRef)
-
-const titleReveal = computed(() => clamp((progress.value - 0.08) / 0.16))
-const titleFade = computed(() => 1 - clamp((progress.value - 0.52) / 0.2))
-const titleOpacity = computed(() => titleReveal.value * titleFade.value)
-
-const titleStyle = computed(() => {
-  const p = progress.value
-  const reveal = titleReveal.value
-  const enterY = (1 - reveal) * 16
-  const parallaxY = Math.max(0, p - 0.5) * -110
-  return {
-    opacity: titleOpacity.value,
-    visibility: titleOpacity.value <= 0.01 ? 'hidden' : 'visible',
-    transform: `translate3d(0, ${enterY + parallaxY}px, 0) scale(${0.94 + reveal * 0.06})`,
-    // blur hanya saat judul sedang muncul; setelah tajam dimatikan supaya tidak membebani GPU
-    filter: reveal >= 1 ? 'none' : `blur(${(1 - reveal) * 5}px)`
-  }
-})
+const layer1Ref = ref(null)
+const layer2Ref = ref(null)
+const titleRef = ref(null)
+const layer4Ref = ref(null)
+const overlayRef = ref(null)
+const blendRef = ref(null)
 
 /* ---------- Setelan agar gunung menyatu di semua ukuran layar ---------- */
 // Layer 1 (foto penuh) dan layer 2 (gunung tanpa background) disejajarkan di dalam satu "panggung"
@@ -34,32 +20,102 @@ const MOUNTAIN_POSITION = 'center 52%' // posisi crop gunung (nilai asli Anda)
 const stageVars = { '--stage-ratio': STAGE_RATIO }
 /* ------------------------------------------------------------------------ */
 
-const layer1 = computed(() => ({
-  transform: `translate3d(0, ${-8 * progress.value}vh, 0) scale(${1 + progress.value * 0.02})`
-}))
+const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v))
 
-const layer2 = computed(() => ({
-  transform: `translate3d(0, ${-20 * progress.value}vh, 0)`
-}))
+/*
+ * Animasi hero ditulis langsung ke style elemen (transform + opacity saja), TANPA lewat
+ * re-render Vue dan TANPA filter blur. Semua layer sudah di-promote ke layer GPU sendiri,
+ * jadi tiap frame scroll hanya menggeser tekstur yang sudah jadi (tidak ada repaint).
+ */
+let frame = 0
+let near = true
+let io = null
+let vh = 0
+let lastP = -1
 
-const layer4 = computed(() => ({
-  transform: `translate3d(0, ${-38 * progress.value}vh, 0) scale(${1 + progress.value * 0.055})`
-}))
+function apply(p) {
+  const l1 = layer1Ref.value
+  if (!l1) return
 
-const overlayStyle = computed(() => {
-  const opacity = progress.value < 0.12 ? 1 : Math.max(0, 1 - (progress.value - 0.12) / 0.3)
-  // Setelah bingkai hutan hilang, jangan scale gambar besar itu lagi tiap frame scroll
-  if (opacity <= 0.01) return { opacity: 0, visibility: 'hidden' }
-  return {
-    transform: `scale(${1 + progress.value * 3.1})`,
-    opacity
+  // judul
+  const reveal = clamp((p - 0.08) / 0.16)
+  const fade = 1 - clamp((p - 0.52) / 0.2)
+  const titleOpacity = reveal * fade
+  const t = titleRef.value
+  if (t) {
+    const enterY = (1 - reveal) * 16
+    const parallaxY = Math.max(0, p - 0.5) * -110
+    t.style.opacity = titleOpacity
+    t.style.visibility = titleOpacity <= 0.01 ? 'hidden' : 'visible'
+    t.style.transform = `translate3d(0, ${enterY + parallaxY}px, 0) scale(${0.94 + reveal * 0.06})`
+  }
+
+  l1.style.transform = `translate3d(0, ${-0.08 * vh * p}px, 0) scale(${1 + p * 0.02})`
+  layer2Ref.value.style.transform = `translate3d(0, ${-0.2 * vh * p}px, 0)`
+  layer4Ref.value.style.transform = `translate3d(0, ${-0.38 * vh * p}px, 0) scale(${1 + p * 0.055})`
+
+  // bingkai hutan: berhenti di-scale begitu sudah tidak terlihat
+  const o = overlayRef.value
+  const oOpacity = p < 0.12 ? 1 : Math.max(0, 1 - (p - 0.12) / 0.3)
+  if (oOpacity <= 0.01) {
+    o.style.opacity = 0
+    o.style.visibility = 'hidden'
+  } else {
+    o.style.visibility = 'visible'
+    o.style.opacity = oOpacity
+    o.style.transform = `scale(${1 + p * 3.1})`
+  }
+
+  blendRef.value.style.opacity = 0.6 + p * 0.4
+}
+
+function update() {
+  frame = 0
+  const el = sectionRef.value
+  if (!el) return
+  const rect = el.getBoundingClientRect()
+  const total = rect.height - vh
+  const p = total > 0 ? clamp(-rect.top / total) : 0
+  if (Math.abs(p - lastP) < 0.0002 && p !== 0 && p !== 1) return
+  lastP = p
+  apply(p)
+}
+
+const schedule = () => {
+  if (!frame) frame = requestAnimationFrame(update)
+}
+const onScroll = () => {
+  if (near) schedule()
+}
+const onResize = () => {
+  vh = window.innerHeight
+  lastP = -1
+  schedule()
+}
+
+onMounted(() => {
+  vh = window.innerHeight
+  update()
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', onResize)
+  if ('IntersectionObserver' in window) {
+    io = new IntersectionObserver(
+      ([e]) => {
+        near = e.isIntersecting
+        schedule()
+      },
+      { rootMargin: '100% 0px 100% 0px' }
+    )
+    io.observe(sectionRef.value)
   }
 })
 
-// Transisi hitam-biru ke About Me makin pekat seiring scroll
-const blendStyle = computed(() => ({
-  opacity: 0.6 + progress.value * 0.4
-}))
+onBeforeUnmount(() => {
+  if (frame) cancelAnimationFrame(frame)
+  io?.disconnect()
+  window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('resize', onResize)
+})
 </script>
 
 <template>
@@ -67,7 +123,7 @@ const blendStyle = computed(() => ({
     <div class="parallax__visuals sticky top-0 h-[100svh] w-full select-none overflow-clip">
       <div class="parallax__layers absolute inset-0 h-full w-full overflow-clip">
         <!-- Layer 1: foto penuh (langit, bulan, gunung) -->
-        <div class="absolute inset-0 z-[0] h-full w-full will-change-transform" :style="layer1">
+        <div ref="layer1Ref" class="absolute inset-0 z-[0] h-full w-full will-change-transform">
           <div class="hero-stage" :style="stageVars">
             <img
               src="/img10.svg"
@@ -82,7 +138,7 @@ const blendStyle = computed(() => ({
         </div>
 
         <!-- Layer 2: gunung tanpa background -->
-        <div class="absolute inset-0 z-[10] h-full w-full will-change-transform" :style="layer2">
+        <div ref="layer2Ref" class="absolute inset-0 z-[10] h-full w-full will-change-transform">
           <div class="relative h-full w-full overflow-hidden">
             <div class="hero-stage" :style="stageVars">
               <img
@@ -101,8 +157,9 @@ const blendStyle = computed(() => ({
 
         <!-- Judul -->
         <div
+          ref="titleRef"
           class="parallax__layer-title pointer-events-none absolute inset-0 z-[20] flex select-none flex-col items-center justify-center px-4"
-          :style="titleStyle"
+          style="opacity: 0; will-change: transform, opacity"
         >
           <div class="mx-auto w-full max-w-5xl -translate-y-4 text-center sm:-translate-y-10 md:-translate-y-12">
             <h1
@@ -116,7 +173,7 @@ const blendStyle = computed(() => ({
         </div>
 
         <!-- Layer 4: foto orang di punggung bukit -->
-        <div class="absolute inset-0 z-[30] h-full w-full will-change-transform" :style="layer4">
+        <div ref="layer4Ref" class="absolute inset-0 z-[30] h-full w-full will-change-transform">
           <div class="relative h-full w-full overflow-hidden">
             <!-- <img
               src="/img30.png"
@@ -134,8 +191,8 @@ const blendStyle = computed(() => ({
 
         <!-- Bingkai hutan -->
         <div
+          ref="overlayRef"
           class="pointer-events-none absolute inset-0 z-[40] h-full w-full will-change-transform"
-          :style="overlayStyle"
         >
           <img
             src="/hutan.svg"
@@ -147,7 +204,7 @@ const blendStyle = computed(() => ({
         </div>
 
         <!-- Transisi hitam blend biru menuju About Me (diam, tidak ikut parallax) -->
-        <div class="hero-blend" :style="blendStyle"></div>
+        <div ref="blendRef" class="hero-blend" style="opacity: 0.6; will-change: opacity"></div>
       </div>
     </div>
   </section>
