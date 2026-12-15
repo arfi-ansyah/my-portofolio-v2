@@ -6,6 +6,11 @@ import FolderCard from './FolderCard.vue'
 import { education, experience, folders } from '../data/content'
 
 const emit = defineEmits(['explore'])
+
+// Efek "reveal" mengikuti kursor hanya bermakna di perangkat dengan mouse.
+// Di HP, foto kedua (foto-spiderman.png) tidak perlu diunduh sama sekali.
+const canHover =
+  typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
 const activeEducation = ref(0)
 const activeExperience = ref(0)
 
@@ -75,6 +80,7 @@ function explore(key) {
                       loading="lazy"
                     />
                     <div
+                      v-if="canHover"
                       class="pointer-events-none absolute inset-0 z-10"
                       :style="{
                         maskRepeat: 'no-repeat',
@@ -85,10 +91,12 @@ function explore(key) {
                         src="/foto-spiderman.png"
                         alt="Reveal"
                         decoding="async"
+                        loading="lazy"
                         class="about-reveal-image h-full w-full object-contain object-bottom"
                       />
                     </div>
                     <div
+                      v-if="canHover"
                       class="pointer-events-none absolute left-0 top-0 z-50 h-2.5 w-2.5 rounded-full bg-white"
                       :style="{
                         marginLeft: '-0.3125rem',
@@ -223,10 +231,15 @@ function explore(key) {
           <div class="flex flex-col justify-between">
             <div>
               <h4 class="mb-6 text-xl font-bold text-white" style="font-family: var(--font-display)">Experience</h4>
+              <!--
+                Card scroll sendiri. Sengaja TANPA overscroll-contain: begitu isi card mentok
+                (atas/bawah), gesture berikutnya otomatis diteruskan ke halaman.
+                data-lenis-prevent hanya supaya Lenis (desktop) tidak membajak wheel di dalam card.
+              -->
               <div
                 data-lenis-prevent="true"
-                class="relative overflow-y-auto overscroll-contain px-2 pb-2 pt-3.5"
-                style="max-height: 360px; scrollbar-width: none"
+                class="exp-scroll relative overflow-y-auto px-2 pb-2 pt-3.5"
+                style="max-height: min(360px, 60svh); scrollbar-width: none"
               >
                 <div
                   v-for="(item, index) in experience"

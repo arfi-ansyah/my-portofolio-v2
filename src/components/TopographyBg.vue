@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
+import { isLiteDevice } from '../composables/useSectionProgress'
 
 const props = defineProps({
   variant: { type: String, default: 'dark' },
@@ -17,6 +18,8 @@ let w = 0
 let h = 0
 let dpr = 1
 let start = 0
+let lite = false
+let lastDraw = 0
 
 const dark = () => props.variant === 'dark'
 
@@ -24,7 +27,7 @@ function resize() {
   const canvas = canvasRef.value
   if (!canvas) return
   const rect = canvas.getBoundingClientRect()
-  dpr = Math.min(2, window.devicePixelRatio || 1)
+  dpr = lite ? 1 : Math.min(2, window.devicePixelRatio || 1)
   w = Math.max(1, rect.width)
   h = Math.max(1, rect.height)
   canvas.width = Math.round(w * dpr)
@@ -48,7 +51,8 @@ function draw(time) {
     const baseY = step * row + step * 0.55
     const phase = row * 0.65 + t * 2.2
     ctx.beginPath()
-    for (let x = -20; x <= w + 20; x += 9) {
+    const xStep = lite ? 18 : 9
+    for (let x = -20; x <= w + 20; x += xStep) {
       const nx = x / Math.max(w, 1)
       const y =
         baseY +
@@ -78,12 +82,17 @@ function draw(time) {
 }
 
 function loop(time) {
-  if (!start) start = time
-  if (visible) draw(time - start)
   raf = requestAnimationFrame(loop)
+  if (!visible || document.hidden) return
+  // HP: ~30 fps cukup untuk garis yang bergerak pelan
+  if (lite && time - lastDraw < 32) return
+  lastDraw = time
+  if (!start) start = time
+  draw(time - start)
 }
 
 onMounted(() => {
+  lite = isLiteDevice()
   resize()
   ro = new ResizeObserver(resize)
   ro.observe(canvasRef.value)

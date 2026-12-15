@@ -1,5 +1,6 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { isLiteDevice } from '../composables/useSectionProgress'
 
 const props = defineProps({
   lineColor: { type: String, default: 'rgba(15, 23, 42, 0.11)' },
@@ -21,6 +22,10 @@ let raf = 0
 let running = false
 let visible = true
 let reduceMotion = false
+let lite = false // HP / layar kecil: grid lebih kasar, 30 fps, tanpa DPR tinggi
+let cellSize = 14
+let levelCount = 16
+let lastDraw = 0
 
 let width = 0
 let height = 0
@@ -45,23 +50,29 @@ function base(x, y, t) {
 
 function resize() {
   if (!parent || !canvasRef.value) return
-  const dpr = Math.min(window.devicePixelRatio || 1, 2)
-  width = Math.max(1, Math.round(parent.clientWidth))
-  height = Math.max(1, Math.round(window.innerHeight))
+  const nextW = Math.max(1, Math.round(parent.clientWidth))
+  const nextH = Math.max(1, Math.round(window.innerHeight))
+  // Di HP, address bar yang naik-turun saat scroll mengubah innerHeight sedikit-sedikit.
+  // Jangan alokasi ulang canvas untuk perubahan kecil seperti itu (penyebab patah-patah).
+  if (ctx && nextW === width && Math.abs(nextH - height) < 160) return
+
+  const dpr = lite ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+  width = nextW
+  height = nextH
   canvasRef.value.width = Math.round(width * dpr)
   canvasRef.value.height = Math.round(height * dpr)
   canvasRef.value.style.width = width + 'px'
   canvasRef.value.style.height = height + 'px'
   ctx = canvasRef.value.getContext('2d')
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  cols = Math.ceil(width / props.cell) + 1
-  rows = Math.ceil(height / props.cell) + 1
+  cols = Math.ceil(width / cellSize) + 1
+  rows = Math.ceil(height / cellSize) + 1
   field = new Float32Array(cols * rows)
   kick()
 }
 
 function buildField() {
-  const c = props.cell
+  const c = cellSize
   const sigma2 = 2 * props.radius * props.radius
   const amp = eased.amp * props.strength
   const scrollShift = window.scrollY * props.scrollParallax
@@ -87,12 +98,12 @@ function drawContours() {
   ctx.lineJoin = 'round'
   ctx.lineCap = 'round'
 
-  const c = props.cell
+  const c = cellSize
   const min = -0.95
   const max = 1.9
-  const step = (max - min) / props.levels
+  const step = (max - min) / levelCount
 
-  for (let l = 0; l <= props.levels; l++) {
+  for (let l = 0; l <= levelCount; l++) {
     const L = min + l * step
     ctx.beginPath()
     for (let j = 0; j < rows - 1; j++) {
@@ -167,10 +178,16 @@ function drawContours() {
 
 function frame(now) {
   raf = 0
-  if (!ctx || !visible) {
+  if (!ctx || !visible || document.hidden) {
     running = false
     return
   }
+  // HP: batasi ~30 fps, mata hampir tidak bisa bedakan untuk garis yang bergerak pelan
+  if (lite && now - lastDraw < 32) {
+    raf = requestAnimationFrame(frame)
+    return
+  }
+  lastDraw = now
   time = now
 
   // kursor mengejar target dengan halus
@@ -230,6 +247,9 @@ onMounted(() => {
   parent = canvasRef.value?.parentElement
   if (!parent) return
   reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  lite = isLiteDevice()
+  cellSize = lite ? Math.max(props.cell, 22) : props.cell
+  levelCount = lite ? Math.min(props.levels, 10) : props.levels
 
   resize()
   ro = new ResizeObserver(resize)
@@ -241,8 +261,9 @@ onMounted(() => {
   })
   io.observe(parent)
 
-  window.addEventListener('pointermove', onMove, { passive: true })
+  if (!lite) window.addEventListener('pointermove', onMove, { passive: true })
   window.addEventListener('scroll', kick, { passive: true })
+  document.addEventListener('visibilitychange', kick)
   window.addEventListener('resize', resize)
   document.documentElement.addEventListener('pointerleave', onLeave)
 })
@@ -253,6 +274,7 @@ onBeforeUnmount(() => {
   io?.disconnect()
   window.removeEventListener('pointermove', onMove)
   window.removeEventListener('scroll', kick)
+  document.removeEventListener('visibilitychange', kick)
   window.removeEventListener('resize', resize)
   document.documentElement.removeEventListener('pointerleave', onLeave)
 })

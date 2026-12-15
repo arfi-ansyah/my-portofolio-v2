@@ -96,7 +96,7 @@ onUnmounted(() => {
     <div class="flex justify-center px-3 pt-7 md:pt-6">
       <div
         ref="navRef"
-        class="nav-pill pointer-events-auto relative flex items-center gap-1 rounded-full px-2 py-1.5 backdrop-blur-[1.5px] transition-[background-color,box-shadow] duration-300 sm:gap-2.5 sm:px-2.5 sm:py-2"
+        class="nav-pill pointer-events-auto relative flex items-center gap-1 rounded-full px-2 py-1.5 transition-[background-color,box-shadow] duration-300 sm:gap-2.5 sm:px-2.5 sm:py-2"
       >
         <!-- the little guide face -->
         <div

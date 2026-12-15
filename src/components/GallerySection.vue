@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { Maximize2 } from 'lucide-vue-next'
 import { galleryImages } from '../data/content'
-import { useSectionProgress, clamp } from '../composables/useSectionProgress'
+import { useSectionProgress, clamp, isLiteDevice } from '../composables/useSectionProgress'
 import { openLightbox } from '../composables/useLightbox'
 
 /* ---------- Setelan yang bisa Anda atur ---------- */
@@ -10,7 +10,7 @@ const FOCUS_Z = 100 // posisi z foto yang sedang "di depan" (makin besar, makin 
 const DEPTH_RANGE = 650 // jarak antara foto terdepan dan foto paling belakang (px)
 const PASS = 1.3 // lama satu foto melewati layar (dalam satuan "giliran"). Makin besar, makin pelan blur-nya
 const Z_END = 1040 // posisi z akhir saat foto hilang (harus < perspective 1100)
-const BLUR_MAX = 16 // blur maksimum (px)
+const BLUR_MAX = isLiteDevice() ? 5 : 16 // blur maksimum (px); di HP dikecilkan karena blur itu mahal di GPU
 const START_AT = 0.03 // progress saat foto pertama mulai bergerak
 const END_AT = 0.98 // progress saat foto terakhir selesai hilang
 const SCROLL_PER_PHOTO = 38 // tinggi scroll untuk tiap foto (vh). Makin besar, makin pelan

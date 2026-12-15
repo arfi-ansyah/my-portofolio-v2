@@ -531,3 +531,14 @@ body {
     transform: scaleY(0) !important;
   }
 }
+
+/* Card Experience: lenis.css memberi `overscroll-behavior: contain` ke semua [data-lenis-prevent],
+   itu yang membuat halaman "terkunci" saat card sudah mentok. Dikembalikan ke auto agar
+   scroll diteruskan ke halaman begitu card sudah di ujung. */
+.exp-scroll,
+.lenis .exp-scroll[data-lenis-prevent] {
+  overscroll-behavior: auto !important;
+}
+.exp-scroll::-webkit-scrollbar {
+  display: none;
+}

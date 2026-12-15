@@ -16,8 +16,10 @@ const titleStyle = computed(() => {
   const parallaxY = Math.max(0, p - 0.5) * -110
   return {
     opacity: titleOpacity.value,
+    visibility: titleOpacity.value <= 0.01 ? 'hidden' : 'visible',
     transform: `translate3d(0, ${enterY + parallaxY}px, 0) scale(${0.94 + reveal * 0.06})`,
-    filter: `blur(${(1 - reveal) * 5}px)`
+    // blur hanya saat judul sedang muncul; setelah tajam dimatikan supaya tidak membebani GPU
+    filter: reveal >= 1 ? 'none' : `blur(${(1 - reveal) * 5}px)`
   }
 })
 
@@ -44,10 +46,15 @@ const layer4 = computed(() => ({
   transform: `translate3d(0, ${-38 * progress.value}vh, 0) scale(${1 + progress.value * 0.055})`
 }))
 
-const overlayStyle = computed(() => ({
-  transform: `scale(${1 + progress.value * 3.1})`,
-  opacity: progress.value < 0.12 ? 1 : Math.max(0, 1 - (progress.value - 0.12) / 0.3)
-}))
+const overlayStyle = computed(() => {
+  const opacity = progress.value < 0.12 ? 1 : Math.max(0, 1 - (progress.value - 0.12) / 0.3)
+  // Setelah bingkai hutan hilang, jangan scale gambar besar itu lagi tiap frame scroll
+  if (opacity <= 0.01) return { opacity: 0, visibility: 'hidden' }
+  return {
+    transform: `scale(${1 + progress.value * 3.1})`,
+    opacity
+  }
+})
 
 // Transisi hitam-biru ke About Me makin pekat seiring scroll
 const blendStyle = computed(() => ({
@@ -67,6 +74,7 @@ const blendStyle = computed(() => ({
               alt="Sky and Moon"
               class="hero-stage__img"
               loading="eager"
+              fetchpriority="high"
               decoding="async"
               :style="{ objectPosition: SKY_POSITION }"
             />
@@ -82,6 +90,7 @@ const blendStyle = computed(() => ({
                 alt="Mountain Peak"
                 class="hero-stage__img"
                 loading="eager"
+                fetchpriority="high"
                 decoding="async"
                 :style="{ objectPosition: MOUNTAIN_POSITION }"
               />
@@ -133,6 +142,7 @@ const blendStyle = computed(() => ({
             alt="Forest Canopy Frame"
             class="h-full w-full object-cover object-bottom"
             loading="eager"
+            decoding="async"
           />
         </div>
 

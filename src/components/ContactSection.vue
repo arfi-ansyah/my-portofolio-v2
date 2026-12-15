@@ -226,6 +226,8 @@ onMounted(loadSaved)
                         <img
                           :src="social.img"
                           :alt="social.name"
+                          loading="lazy"
+                          decoding="async"
                           class="h-full w-full object-contain transition-transform duration-300"
                           :class="social.imgClass"
                         />
@@ -254,6 +256,7 @@ onMounted(loadSaved)
                       alt="Event Activity"
                       class="block h-auto w-full transition-transform duration-500 ease-out group-hover:scale-105"
                       loading="lazy"
+                      decoding="async"
                     />
                   </div>
                 </div>
