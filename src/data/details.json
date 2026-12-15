@@ -1,0 +1,91 @@
+[
+  {
+    "title": "Hology 9.0",
+    "desc": "HOLOGY 9.0 (House of Technology 9.0) adalah festival dan kompetisi teknologi informasi (IT) tingkat nasional untuk mahasiswa yang diselenggarakan oleh Fakultas Ilmu Komputer Universitas Brawijaya (FILKOM UB).\r\n\r\nHOLOGY 9.0 menghadirkan 8 cabang kompetisi utama:\r\n• HoloHack: Capture the Flag (CTF / Keamanan Siber)\r\n• HoloCode: Competitive Programming\r\n• HoloGame: Game Development\r\n• HoloBiz: ICT Business Plan\r\n• HoloPaper: Karya Tulis Ilmiah\r\n• HoloDev: Software Development (Pengembangan Perangkat Lunak)\r\n• HoloX: UI/UX Designer\r\n• HoloMine: Data Mining\r\n\r\n\r\nRangkaian Acara:\r\n• Total Hadiah: Rp26.000.000++ beserta piala, sertifikat, dan pengakuan nasional.\r\n• IT Exhibition: Pameran teknologi yang menampilkan berbagai karya dan delegasi (seperti RAION, BCC, ROBOTIIK, Brawijaya Robotic Team, Tim IoT, dan komunitas lainnya).",
+    "tech": [
+      "Figma",
+      "VS Code",
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "imgs": [
+      "/uploads/proj-hology.jpg"
+    ],
+    "slug": "hology-90"
+  },
+  {
+    "title": "RujukCepat Website",
+    "desc": "RujukCepat merupakan sebuah ekosistem digital terintegrasi yang menghubungkan masyarakat, rumah sakit, dan apotek dalam satu sistem terpadu untuk mempercepat akses informasi dan proses rujukan medis.",
+    "tech": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "React JS",
+      "Tailwind CSS",
+      "Vite",
+      "Node JS"
+    ],
+    "imgs": [
+      "/uploads/proj-rujukcepat.png"
+    ],
+    "slug": "rujukcepat-website"
+  },
+  {
+    "title": "RisetIn",
+    "desc": "RisetIn adalah platform digital berbasis AI yang mempercepat proses hilirisasi penelitian dengan menghubungkan mahasiswa, industri, dan pemerintah melalui Research Marketplace, AI Matchmaking, dan ruang kolaborasi dalam satu ekosistem.",
+    "tech": [
+      "Figma",
+      "VSCode",
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "React",
+      "Tailwind",
+      "NodeJS",
+      "Vite"
+    ],
+    "imgs": [
+      "/uploads/proj-risetin.png"
+    ],
+    "slug": "risetin"
+  },
+  {
+    "title": "Luma APPS",
+    "desc": "Aplikasi personal assistant yang membantu mahasiswa mengelola kehidupan kampus secara menyeluruh melalui integrasi pengelolaan keuangan, akademik, aktivitas organisasi, dan kesehatan mental dalam satu platform.",
+    "tech": [
+      "Figma",
+      "Gemini"
+    ],
+    "imgs": [
+      "/uploads/proj-luma.png"
+    ],
+    "slug": "luma-apps"
+  },
+  {
+    "title": "OceanCart",
+    "desc": "OceanCart adalah marketplace Hasil Laut Berbasis Mobile yang Menghubungkan Nelayan dan Pembeli secara Langsung dengan Edukasi Konsumsi Laut Berkelanjutan",
+    "tech": [
+      "Figma",
+      "Gemini",
+      "Adobe Illustrator"
+    ],
+    "imgs": [
+      "/uploads/proj-oceancart.png"
+    ],
+    "slug": "oceancart"
+  },
+  {
+    "title": "MEETRA",
+    "desc": "Aplikasi LMS (Learning Management System) Berbasis Voice Recognition yang Menghadirkan Pembelajaran Inklusif, Interaktif, dan Terintegrasi",
+    "tech": [
+      "Figma",
+      "Gemini",
+      "Adobe Illustrator"
+    ],
+    "imgs": [
+      "/uploads/proj-meetra.png"
+    ],
+    "slug": "meetra"
+  }
+]

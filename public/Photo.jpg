@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <!-- Basic -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="/Photo.jpg" />
+  <!-- SEO Utama -->
+  <title>Arfiansyah | Portofolio</title>
+  <meta name="description" content="Website resmi Arfiansyah, Portofolio. Aku berfokus pada pengembangan teknologi yang tidak hanya fungsional, tetapi juga menghadirkan pengalaman digital yang menarik dan berdampak." />
+  <meta name="keywords" content="Arfiansyah, Portofolio, Arfiansyah, Portofolio Arfiansyah" />
+  <meta name="author" content="Arfiansyah" />
+
+  <!-- Google Search Console -->
+
+
+  <!-- Theme / PWA -->
+  <meta name="theme-color" content="#050510" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://Arfiansyah.vercel.app/" />
+  <meta property="og:title" content="Arfiansyah | Portofolio" />
+  <meta property="og:description" content="Website resmi dan portofolio Arfiansyah, Portofolio." />
+  <meta property="og:image" content="https://Arfiansyah.vercel.app/Meta.png" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://Arfiansyah.vercel.app/" />
+  <meta name="twitter:title" content="Arfiansyah | Portofolio" />
+  <meta name="twitter:description" content="Website resmi dan portofolio Arfiansyah." />
+  <meta name="twitter:image" content="https://Arfiansyah.vercel.app/Meta.png" />
+
+  <!-- Canonical -->
+  <link rel="canonical" href="https://Arfiansyah.vercel.app/" />
+
+  <!-- Structured Data: Person -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Arfiansyah",
+    "url": "https://Arfiansyah.vercel.app",
+    "image": "https://Arfiansyah.vercel.app/Photo.jpg",
+    "jobTitle": "Portofolio",
+    "description": "Aku berfokus pada pengembangan teknologi yang tidak hanya fungsional, tetapi juga menghadirkan pengalaman digital yang menarik dan berdampak.",
+    "sameAs": [
+      "https://www.linkedin.com/in/Arfiansyah-484021315?utm_source=share_via&utm_content=profile",
+      "https://www.instagram.com/Arfiansyah",
+     "https://github.com/Arfiansyah",
+    ]
+  }
+  </script>
+  <script type="module" crossorigin src="/assets/B4ex_1wX.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/b9a27LkY.js">
+  <link rel="modulepreload" crossorigin href="/assets/NGVnNSsi.js">
+  <link rel="modulepreload" crossorigin href="/assets/Hb_jIbwg.js">
+  <link rel="modulepreload" crossorigin href="/assets/C9OiCWmG.js">
+  <link rel="modulepreload" crossorigin href="/assets/CyKCnRV3.js">
+  <link rel="stylesheet" crossorigin href="/assets/DvB2Xm2x.css">
+  <link rel="stylesheet" crossorigin href="/assets/BEWLZmy8.css">
+</head>
+
+<body>
+  <!-- Konten teks penting untuk SEO -->
+  <header style="display:none">
+    <h1>Arfiansyah</h1>
+    <p>
+      Aku berfokus pada pengembangan teknologi yang tidak hanya fungsional, tetapi juga menghadirkan pengalaman digital yang menarik dan berdampak.
+    </p>
+  </header>
+
+  <!-- Root React -->
+  <div id="root"></div>
+
+</body>
+</html>

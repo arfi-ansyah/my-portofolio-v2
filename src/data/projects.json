@@ -1,0 +1,28 @@
+[
+  {
+    "title": "Website Profil Desa",
+    "text": "Website profil desa sebagai media informasi dan publikasi digital untuk masyarakat. Menampilkan informasi desa, berita, dan layanan administrasi secara online.",
+    "img": "/uploads/proj-website-profil-desa.jpg?v=2",
+    "href": "https://website-profil-desa-paras.vercel.app/"
+  },
+  {
+    "title": "Pendataan Warga (Kelurahan Paras, Cepogo, Boyolali)",
+    "text": "Sistem pendataan warga berbasis web untuk membantu pengelolaan administrasi desa secara digital, efisien, dan terstruktur.",
+    "img": "/uploads/proj-pendataan-warga.jpg",
+    "href": "https://pendataan-warga-mu.vercel.app/"
+  },
+  {
+    "title": "Reservasi Bengkel (Bengkel Polanharjo)",
+    "text": "Sistem reservasi bengkel berbasis web dengan fitur booking servis, antrian, data pelanggan, jadwal servis, dan dashboard administrasi.",
+    "img": "/uploads/proj-reservasi-bengkel.jpg",
+    "href": "https://website-antrian-bengkel.vercel.app/"
+  },
+  {
+    "title": "Coming soon",
+    "text": "Coming soon"
+  },
+  {
+    "title": "Coming soon",
+    "text": "Coming soon"
+  }
+]
