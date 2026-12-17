@@ -14,6 +14,7 @@ const faceLeft = ref(0)
 const navRef = ref(null)
 const linkRefs = ref([])
 let frame = 0
+let ro = null
 
 const displayed = () => hovered.value || active.value
 
@@ -34,7 +35,10 @@ const setActiveFromScroll = () => {
     const top = el.getBoundingClientRect().top + window.scrollY
     if (top <= threshold) current = link.id
   }
-  if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) {
+  // Hanya paksa ke Contact jika section Contact memang sudah ada di DOM.
+  // Mencegah false-positive saat section bawah belum dimount (deferred render).
+  const contactEl = document.getElementById('Contact')
+  if (contactEl && window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) {
     current = 'Contact'
   }
   if (active.value !== current) {
@@ -82,10 +86,26 @@ onMounted(async () => {
   setActiveFromScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onResize)
+
+  // Section bawah (About/Portfolio/Contact) dimount belakangan (deferred).
+  // Pantau perubahan tinggi halaman agar indikator aktif dihitung ulang saat section muncul.
+  ro = new ResizeObserver(() => {
+    setActiveFromScroll()
+    moveFace()
+  })
+  ro.observe(document.documentElement)
+
+  // Re-evaluasi sekali lagi setelah frame berikutnya untuk menangkap
+  // timing scroll restoration browser yang bisa terjadi setelah mount.
+  requestAnimationFrame(() => {
+    setActiveFromScroll()
+    moveFace()
+  })
 })
 
 onUnmounted(() => {
   if (frame) cancelAnimationFrame(frame)
+  ro?.disconnect()
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', onResize)
 })

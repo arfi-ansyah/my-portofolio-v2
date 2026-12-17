@@ -64,7 +64,9 @@ onMounted(() => {
     })
   )
 
-  if (route.hash) scrollToHashOrTop()
+  // Selalu reset ke posisi yang sesuai saat mount awal.
+  // Tanpa hash -> ke atas (Home); dengan hash -> ke section tujuan.
+  scrollToHashOrTop()
 })
 
 onUnmounted(() => {
